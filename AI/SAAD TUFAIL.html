@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M.Saad Tufail AI — Quantum Nexus Engine</title>
+<style>
+    :root {
+        --bg-main: #020205;
+        --bg-sidebar: rgba(4, 5, 11, 0.75);
+        --bg-card: rgba(10, 15, 30, 0.35);
+        --bg-input: rgba(14, 18, 36, 0.7);
+        --accent: #a855f7;
+        --accent-glow: rgba(168, 85, 247, 0.35);
+        --cyber-cyan: #00f2fe;
+        --cyber-pink: #ff007f;
+        --accent-gradient: linear-gradient(135deg, #00f2fe 0%, #6366f1 50%, #a855f7 100%);
+        --text-main: #f1f5f9;
+        --text-muted: #64748b;
+        --border-color: rgba(0, 242, 254, 0.15);
+        --radius-lg: 20px;
+        --radius-md: 12px;
+    }
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    body {
+        display: flex;
+        height: 100vh;
+        background-color: var(--bg-main);
+        color: var(--text-main);
+        overflow: hidden;
+        position: relative;
+    }
+    /* Futuristic Grid Overlay */
+    body::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background-image: 
+            linear-gradient(rgba(0, 242, 254, 0.02) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(0, 242, 254, 0.02) 1px, transparent 1px);
+        background-size: 50px 50px;
+        pointer-events: none;
+        z-index: 0;
+    }
+    #matrixCanvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 1;
+        opacity: 0.25;
+    }
+    /* Modernized Landing Page Screen Overlay */
+    .landing-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: 
+            radial-gradient(circle at 20% 30%, rgba(0, 242, 254, 0.15) 0%, transparent 50%),
+            radial-gradient(circle at 80% 70%, rgba(255, 0, 127, 0.12) 0%, transparent 50%),
+            #030307;
+        backdrop-filter: blur(40px);
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .landing-overlay.hidden {
+        opacity: 0;
+        pointer-events: none;
+        transform: scale(1.05) translateY(-30px);
+        backdrop-filter: blur(0px);
+    }
+    /* Tech Glass Container */
+    .landing-card {
+        background: rgba(6, 9, 18, 0.6);
+        border: 1px solid rgba(0, 242, 254, 0.2);
+        box-shadow: 0 0 50px rgba(0, 242, 254, 0.1), inset 0 0 20px rgba(255,255,255,0.02);
+        padding: 60px 45px;
+        border-radius: 28px;
+        max-width: 640px;
+        text-align: center;
+        backdrop-filter: blur(20px);
+        animation: bubbleIntro 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        position: relative;
+        overflow: hidden;
+    }
+    .landing-card::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(0, 242, 254, 0.08) 0%, transparent 60%);
+        pointer-events: none;
+    }
+    .landing-tag {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 3px;
+        color: var(--cyber-cyan);
+        font-weight: 700;
+        margin-bottom: 24px;
+        display: inline-block;
+        background: rgba(0, 242, 254, 0.06);
+        padding: 6px 18px;
+        border-radius: 100px;
+        border: 1px solid rgba(0, 242, 254, 0.3);
+        box-shadow: 0 0 15px rgba(0, 242, 254, 0.1);
+    }
+    .landing-title {
+        font-size: 56px;
+        font-weight: 900;
+        letter-spacing: -2px;
+        margin-bottom: 14px;
+        line-height: 1.1;
+        background: linear-gradient(135deg, #ffffff 30%, #a855f7 70%, #00f2fe 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .coming-soon-banner {
+        font-size: 14px;
+        font-weight: 700;
+        color: var(--cyber-pink);
+        margin-bottom: 28px;
+        letter-spacing: 2.5px;
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        text-shadow: 0 0 10px rgba(255, 0, 127, 0.2);
+    }
+    .coming-soon-banner::before, .coming-soon-banner::after {
+        content: '';
+        width: 30px;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, var(--cyber-pink));
+    }
+    .coming-soon-banner::after { background: linear-gradient(90deg, var(--cyber-pink), transparent); }
+    .landing-desc {
+        color: #94a3b8;
+        font-size: 15px;
+        line-height: 1.7;
+        margin-bottom: 40px;
+    }
+    /* Micro features list inside landing */
+    .landing-features {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+        margin-bottom: 40px;
+        text-align: left;
+    }
+    .feat-item {
+        background: rgba(0, 242, 254, 0.03);
+        border: 1px solid rgba(0, 242, 254, 0.1);
+        border-radius: 12px;
+        padding: 14px 18px;
+        font-size: 13px;
+        color: #cbd5e1;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transition: border 0.3s;
+    }
+    .feat-item:hover {
+        border-color: rgba(0, 242, 254, 0.3);
+    }
+    .trial-btn {
+        background: var(--accent-gradient);
+        color: #ffffff;
+        border: none;
+        padding: 18px 54px;
+        font-size: 15px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        border-radius: var(--radius-md);
+        cursor: pointer;
+        box-shadow: 0 0 30px rgba(0, 242, 254, 0.3);
+        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        position: relative;
+        z-index: 2;
+    }
+    .trial-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0 40px rgba(168, 85, 247, 0.5);
+        letter-spacing: 2px;
+    }
+    /* Base Application Layout Classes */
+    .sidebar {
+        width: 290px;
+        background-color: var(--bg-sidebar);
+        backdrop-filter: blur(25px);
+        padding: 30px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+        border-right: 1px solid var(--border-color);
+        z-index: 10;
+        box-shadow: 10px 0 30px rgba(0,0,0,0.5);
+    }
+    .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 0 4px;
+    }
+    .brand-logo {
+        width: 34px;
+        height: 34px;
+        background: var(--accent-gradient);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 900;
+        font-size: 18px;
+        box-shadow: 0 0 15px rgba(0, 242, 254, 0.4);
+        color: #fff;
+    }
+    .brand-title {
+        font-size: 19px;
+        font-weight: 800;
+        letter-spacing: -0.5px;
+        background: linear-gradient(135deg, #fff 60%, var(--cyber-cyan));
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .new-chat-btn {
+        border: 1px solid rgba(0, 242, 254, 0.25);
+        background: rgba(0, 242, 254, 0.03);
+        color: #9cdbfb;
+        padding: 14px 18px;
+        border-radius: var(--radius-md);
+        text-align: left;
+        cursor: pointer;
+        font-size: 13.5px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        letter-spacing: 0.5px;
+        transition: all 0.3s ease;
+    }
+    .new-chat-btn:hover {
+        background: var(--accent-gradient);
+        color: #ffffff;
+        border-color: transparent;
+        transform: translateY(-1px);
+        box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+    }
+    .history-list {
+        flex: 1;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+    .history-section-title {
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        color: #475569;
+        margin: 12px 6px 6px;
+    }
+    .history-item {
+        padding: 11px 14px;
+        border-radius: 8px;
+        cursor: pointer;
+        color: #94a3b8;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: 13px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: transparent;
+        border: 1px solid transparent;
+        transition: all 0.2s ease;
+    }
+    .history-item:hover {
+        background-color: rgba(0, 242, 254, 0.05);
+        border-color: rgba(0, 242, 254, 0.1);
+        color: #fff;
+    }
+    .chat-container {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        position: relative;
+        z-index: 5;
+        background: radial-gradient(circle at 80% 20%, rgba(168, 85, 247, 0.05), transparent 50%);
+    }
+    .messages-box {
+        flex: 1;
+        overflow-y: auto;
+        padding-bottom: 240px;
+        scroll-behavior: smooth;
+    }
+    @keyframes bubbleIntro {
+        from { opacity: 0; transform: translateY(15px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .message-row {
+        display: flex;
+        padding: 28px 15%;
+        gap: 24px;
+        font-size: 15px;
+        line-height: 1.65;
+        position: relative;
+        animation: bubbleIntro 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @media (max-width: 1500px) { .message-row { padding: 28px 8%; } }
+    @media (max-width: 900px) { 
+        .message-row { padding: 20px 4%; }
+        .landing-features { grid-template-columns: 1fr; } 
+        .landing-card { padding: 40px 24px; } 
+        .landing-title { font-size: 36px; } 
+    }
+    .message-row.assistant {
+        background-color: var(--bg-card);
+        backdrop-filter: blur(12px);
+        border-top: 1px solid rgba(255,255,255,0.02);
+        border-bottom: 1px solid rgba(255,255,255,0.02);
+        box-shadow: inset 0 0 15px rgba(0,0,0,0.2);
+    }
+    .avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 11px;
+        flex-shrink: 0;
+        letter-spacing: 0.5px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+    .user .avatar { 
+        background: var(--accent-gradient); 
+        color: #fff; 
+        box-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
+    }
+    .assistant .avatar { 
+        background: linear-gradient(135deg, #0284c7, #00f2fe); 
+        color: #fff; 
+        box-shadow: 0 0 15px rgba(0, 242, 254, 0.2);
+    }
+    .message-text {
+        color: #e2e8f0;
+        width: 100%;
+        overflow-wrap: break-word;
+    }
+    @keyframes dynamicWave {
+        0%, 100% { transform: translateY(0); opacity: 0.3; }
+        50% { transform: translateY(-5px); opacity: 1; }
+    }
+    .thinking-dots {
+        display: flex;
+        gap: 5px;
+        align-items: center;
+        height: 20px;
+    }
+    .dot {
+        width: 7px;
+        height: 7px;
+        background: var(--cyber-cyan);
+        border-radius: 50%;
+        animation: dynamicWave 1s infinite ease-in-out;
+        box-shadow: 0 0 8px var(--cyber-cyan);
+    }
+    .dot:nth-child(2) { animation-delay: 0.15s; background: #6366f1; box-shadow: 0 0 8px #6366f1; }
+    .dot:nth-child(3) { animation-delay: 0.3s; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+    .ai-generated-image-wrapper {
+        margin-top: 20px;
+        position: relative;
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid rgba(0, 242, 254, 0.2);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7);
+        max-width: 512px;
+        background: #070913;
+    }
+    .ai-generated-image {
+        width: 100%;
+        height: auto;
+        display: block;
+        transition: opacity 0.5s ease;
+    }
+    /* ----------------------------------------------------------------- */
+    /* INVIDEO AI INSPIRED COMPLEX VIDEO WORKSPACE STRUCTURING */
+    /* ----------------------------------------------------------------- */
+    .invideo-workspace-container {
+        margin-top: 22px;
+        background: #0b0f1d;
+        border: 1px solid rgba(99, 102, 241, 0.25);
+        border-radius: 16px;
+        max-width: 720px;
+        box-shadow: 0 20px 45px rgba(0,0,0,0.65);
+        overflow: hidden;
+        position: relative;
+        animation: bubbleIntro 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    /* InVideo-like Floating Coming Soon Alert Banner */
+    .invideo-coming-soon-alert {
+        position: absolute;
+        top: -50px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: linear-gradient(135deg, #ff0055, #9900ff);
+        color: #ffffff;
+        padding: 10px 24px;
+        border-radius: 30px;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        box-shadow: 0 10px 25px rgba(255, 0, 127, 0.5), 0 0 15px rgba(153, 0, 255, 0.4);
+        z-index: 110;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        pointer-events: none;
+        opacity: 0;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .invideo-coming-soon-alert.triggered {
+        top: 20px;
+        opacity: 1;
+    }
+    .invideo-top-meta-bar {
+        background: rgba(4, 6, 14, 0.6);
+        padding: 12px 18px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 12px;
+    }
+    .invideo-project-badge {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #38bdf8;
+        font-weight: 700;
+    }
+    .invideo-project-badge span {
+        background: rgba(56, 189, 248, 0.1);
+        padding: 2px 8px;
+        border-radius: 4px;
+        font-size: 10px;
+        text-transform: uppercase;
+    }
+    .invideo-ratio-indicator {
+        color: #64748b;
+    }
+    .invideo-prompt-script-box {
+        background: rgba(2, 3, 7, 0.4);
+        padding: 14px 18px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    }
+    .invideo-prompt-label {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: #475569;
+        margin-bottom: 4px;
+        font-weight: 700;
+    }
+    .invideo-prompt-content {
+        font-size: 13.5px;
+        color: #cbd5e1;
+        font-style: italic;
+        line-height: 1.4;
+    }
+    /* Video Stage Preview Component */
+    .invideo-preview-canvas-stage {
+        position: relative;
+        width: 100%;
+        background: #04050a;
+        aspect-ratio: 16 / 9;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        cursor: pointer;
+        overflow: hidden;
+    }
+    .invideo-preview-canvas-stage:hover .invideo-stage-glass-overlay {
+        background: rgba(0,0,0,0.3);
+    }
+    .invideo-preview-canvas-stage:hover .invideo-center-play-ring {
+        transform: scale(1.1);
+        background: var(--accent-gradient);
+        box-shadow: 0 0 25px rgba(0, 242, 254, 0.6);
+    }
+    .ai-generated-video-canvas-element {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0.85;
+    }
+    .invideo-stage-glass-overlay {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(0,0,0,0.1);
+        z-index: 5;
+        transition: background 0.3s ease;
+    }
+    .invideo-center-play-ring {
+        position: absolute;
+        width: 64px; height: 64px;
+        background: rgba(15, 23, 42, 0.8);
+        border: 2px solid rgba(255,255,255,0.9);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10;
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    .invideo-center-play-ring::before {
+        content: '';
+        width: 0; height: 0;
+        border-top: 10px solid transparent;
+        border-bottom: 10px solid transparent;
+        border-left: 16px solid #ffffff;
+        margin-left: 4px;
+    }
+    .invideo-bottom-hud-controls {
+        position: absolute;
+        bottom: 0; left: 0; right: 0;
+        background: linear-gradient(transparent, rgba(0,0,0,0.85));
+        padding: 15px 20px;
+        z-index: 15;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        opacity: 0.9;
+    }
+    .invideo-hud-left, .invideo-hud-right {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font-size: 13px;
+        color: #94a3b8;
+    }
+    .invideo-hud-btn {
+        background: transparent;
+        border: none;
+        color: #cbd5e1;
+        cursor: pointer;
+        font-size: 14px;
+    }
+    /* Editor Timeline Component Track Block */
+    .invideo-editor-timeline-track {
+        background: #060913;
+        padding: 16px;
+        border-top: 1px solid rgba(255,255,255,0.04);
+    }
+    .invideo-timeline-header-meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        color: #475569;
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        font-weight: 700;
+    }
+    .invideo-timeline-visual-sequence {
+        height: 42px;
+        background: linear-gradient(90deg, rgba(99, 102, 241, 0.15), rgba(168, 85, 247, 0.2));
+        border: 1px dashed rgba(168, 85, 247, 0.4);
+        border-radius: 6px;
+        position: relative;
+        display: flex;
+        align-items: center;
+        padding: 0 12px;
+        overflow: hidden;
+    }
+    .invideo-timeline-visual-sequence::before {
+        content: '';
+        position: absolute;
+        left: 30%; top: 0; bottom: 0; width: 1px;
+        background: rgba(255,255,255,0.15);
+    }
+    .invideo-timeline-visual-sequence::after {
+        content: '';
+        position: absolute;
+        left: 70%; top: 0; bottom: 0; width: 1px;
+        background: rgba(255,255,255,0.15);
+    }
+    .invideo-timeline-block-title {
+        font-size: 11px;
+        color: #a855f7;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        z-index: 2;
+    }
+    .invideo-playhead-line {
+        position: absolute;
+        left: 10px; top: 0; bottom: 0;
+        width: 2px;
+        background: var(--cyber-cyan);
+        box-shadow: 0 0 8px var(--cyber-cyan);
+        z-index: 5;
+    }
+    .ai-image-download-btn {
+        position: absolute;
+        bottom: 15px;
+        right: 15px;
+        background: rgba(4, 6, 14, 0.8);
+        border: 1px solid rgba(0, 242, 254, 0.3);
+        color: white;
+        padding: 8px 16px;
+        font-size: 11px;
+        font-weight: 600;
+        border-radius: 6px;
+        cursor: pointer;
+        backdrop-filter: blur(5px);
+        z-index: 10;
+        transition: all 0.2s ease;
+    }
+    .ai-image-download-btn:hover {
+        background: var(--accent-gradient);
+        border-color: transparent;
+        box-shadow: 0 0 15px rgba(0, 242, 254, 0.4);
+    }
+    .image-skeleton-loader {
+        padding: 50px 20px;
+        text-align: center;
+        color: #64748b;
+        font-size: 13px;
+        letter-spacing: 0.5px;
+    }
+    .message-text h3 { margin: 20px 0 10px; color: #ffffff; font-weight: 700; font-size: 17px; }
+    .message-text p { margin-bottom: 12px; }
+    .message-text p:last-child { margin-bottom: 0; }
+    .message-text ul, .message-text ol { padding-left: 20px; margin: 12px 0; }
+    .message-text li { margin-bottom: 6px; color: #93c5fd; }
+    .message-text li span { color: #e2e8f0; }
+    .code-block {
+        background-color: #040612;
+        border: 1px solid rgba(0, 242, 254, 0.1);
+        border-left: 3px solid var(--cyber-cyan);
+        border-radius: 8px;
+        padding: 16px;
+        font-family: monospace;
+        font-size: 13.5px;
+        color: #94a3b8;
+        overflow-x: auto;
+        margin: 16px 0;
+        box-shadow: inset 0 2px 10px rgba(0,0,0,0.5);
+    }
+    .input-area {
+        position: absolute;
+        bottom: 0; left: 0; right: 0;
+        background: linear-gradient(transparent, var(--bg-main) 30%);
+        padding: 20px 15% 35px 15%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+    @media (max-width: 1500px) { .input-area { padding: 20px 8% 35px 8%; } }
+    @media (max-width: 900px) { .input-area { padding: 15px 4% 25px 4%; } }
+    .quick-actions-bar {
+        display: flex;
+        gap: 8px;
+        width: 100%;
+        margin-bottom: 12px;
+        justify-content: flex-start;
+        flex-wrap: wrap;
+    }
+    .action-chip {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        color: #94a3b8;
+        padding: 8px 14px;
+        font-size: 12px;
+        font-weight: 500;
+        border-radius: 20px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s ease;
+    }
+    .action-chip:hover {
+        background: rgba(0, 242, 254, 0.05);
+        color: #fff;
+        border-color: rgba(0, 242, 254, 0.3);
+    }
+    .input-wrapper {
+        width: 100%;
+        position: relative;
+        background-color: var(--bg-input);
+        backdrop-filter: blur(20px);
+        border-radius: var(--radius-lg);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        border: 1px solid var(--border-color);
+        transition: all 0.3s ease;
+    }
+    .input-wrapper:focus-within {
+        border-color: rgba(0, 242, 254, 0.5);
+        box-shadow: 0 0 25px rgba(0, 242, 254, 0.15);
+        background-color: rgba(10, 14, 30, 0.85);
+    }
+    .input-wrapper textarea {
+        width: 100%;
+        background: transparent;
+        border: none;
+        outline: none;
+        color: #ffffff;
+        padding: 18px 200px 18px 24px;
+        resize: none;
+        font-size: 15px;
+        height: 56px;
+        max-height: 200px;
+        line-height: 1.5;
+    }
+    .input-controls {
+        position: absolute;
+        right: 16px;
+        bottom: 11px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .ctrl-btn {
+        background-color: rgba(255, 255, 255, 0.02);
+        color: #64748b;
+        border: 1px solid transparent;
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        transition: all 0.2s ease;
+    }
+    .ctrl-btn:hover {
+        color: #ffffff;
+        background-color: rgba(255, 255, 255, 0.08);
+    }
+    .image-mode-btn.active {
+        background: rgba(168, 85, 247, 0.15);
+        color: #c084fc;
+        border: 1px solid rgba(168, 85, 247, 0.4);
+        box-shadow: 0 0 10px rgba(168, 85, 247, 0.2);
+    }
+    .video-mode-btn.active {
+        background: rgba(255, 0, 127, 0.1);
+        color: #ff4b9f;
+        border: 1px solid rgba(255, 0, 127, 0.3);
+        box-shadow: 0 0 10px rgba(255, 0, 127, 0.2);
+    }
+    .send-btn {
+        color: #334155;
+    }
+    .send-btn.active {
+        background: var(--accent-gradient);
+        color: #ffffff;
+        box-shadow: 0 0 15px rgba(0, 242, 254, 0.4);
+    }
+    .disclaimer {
+        font-size: 10px;
+        color: #475569;
+        margin-top: 14px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+    }
+    /* Scrollbar styles */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(0, 242, 254, 0.1); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(0, 242, 254, 0.25); }
+</style>
+</head>
+<body>
+<div class="landing-overlay" id="landingOverlay">
+    <div class="landing-card">
+        <span class="landing-tag">Quantum Engine v4.0</span>
+        <h1 class="landing-title">M.Saad Tufail AI Service</h1>
+        <div class="coming-soon-banner">Image Generator & Natural Chat AI</div>
+        <p class="landing-desc">Made By Muhammad Saad Tufail Nawaz. AI which help in creating images, videos and also answer your question all free ad no login or signup needed  </p>
+        <div class="landing-features">
+            <div class="feat-item">🔮 Intelligent Text Reasoning</div>
+            <div class="feat-item">🎨 /imagine Multi-Style Painting</div>
+            <div class="feat-item">🎬 /video comeing-soon</div>
+            <div class="feat-item">⚡ Optimized Context Caching</div>
+        </div>
+        <button class="trial-btn" onclick="startFreeTrial()">Initialize Core</button>
+    </div>
+</div>
+<canvas id="matrixCanvas"></canvas>
+<aside class="sidebar">
+    <div class="brand">
+        <div class="brand-logo">Ξ</div>
+        <div class="brand-title">M.Saad Tufail AI</div>
+    </div>
+    <button class="new-chat-btn" onclick="clearChat()"> Reset Operations Core </button>
+    <div class="history-list" id="historyList">
+        <div class="history-section-title">Context Registers</div>
+        <div class="history-item" onclick="loadHistoricalPrompt('Optimized data structures and layouts')">⚡ Architecture Config</div>
+        <div class="history-item" onclick="loadHistoricalPrompt('Synthesize fluid neural networks framework')">🌌 Fluid Systems Web</div>
+    </div>
+</aside>
+<main class="chat-container">
+    <div class="messages-box" id="chatBox">
+        <div class="message-row assistant">
+            <div class="avatar">AI</div>
+            <div class="message-text">Muhammad Saad Tufail AI Service is ready to Answer your questions and also make images and videos from text .</div>
+        </div>
+    </div>
+    <div class="input-area">
+        <div class="quick-actions-bar">
+            <div class="action-chip" onclick="applyQuickAction('Analyse code parameters for performance optimization:')">💻 Code Matrix</div>
+            <div class="action-chip" onclick="applyQuickAction('/imagine Ultra-detailed cybernetic galaxy core neon style')">🖼️ Image Synth</div>
+            <div class="action-chip" onclick="applyQuickAction('/video Cinematic photorealistic quantum wormhole collapsing')">🎬 Video Synth</div>
+            <div class="action-chip" onclick="applyQuickAction('Elaborate on the multi-dimensional physics of:')">🌌 Physics Spec</div>
+        </div>
+        <div class="input-wrapper">
+            <textarea id="userInput" placeholder="Analyze problem parameters, code, paint images (/imagine), or generate video (/video)..." rows="1" oninput="handleInputState()"></textarea>
+            <div class="input-controls">
+                <button class="ctrl-btn image-mode-btn" id="imgModeBtn" onclick="toggleImageMode()" title="Force Quantum Image Mode (/imagine)">🖼️</button>
+                <button class="ctrl-btn video-mode-btn" id="videoModeBtn" onclick="toggleVideoMode()" title="Force Quantum Video Mode (/video)">🎬</button>
+                <button class="ctrl-btn send-btn" id="sendBtn" onclick="sendMessage()">➔</button>
+            </div>
+        </div>
+        <p class="disclaimer">Continuous Streaming Mode • System Status: 200 OK</p>
+    </div>
+</main>
+<script>
+const input = document.getElementById('userInput');
+const sendBtn = document.getElementById('sendBtn');
+const imgModeBtn = document.getElementById('imgModeBtn');
+const videoModeBtn = document.getElementById('videoModeBtn');
+const chatBox = document.getElementById('chatBox');
+const historyList = document.getElementById('historyList');
+const landingOverlay = document.getElementById('landingOverlay');
+
+let imageModeActive = false;
+let videoModeActive = false;
+
+function startFreeTrial() {
+    landingOverlay.classList.add('hidden');
+}
+
+function toggleImageMode() {
+    imageModeActive = !imageModeActive;
+    if (imageModeActive) {
+        videoModeActive = false;
+        videoModeBtn.classList.remove('active');
+        imgModeBtn.classList.add('active');
+        if(!input.value.startsWith('/imagine ')) {
+            input.value = '/imagine ' + input.value.replace(/\/video\s*/i, '');
+        }
+    } else {
+        imgModeBtn.classList.remove('active');
+        if(input.value.startsWith('/imagine ')) {
+            input.value = input.value.replace('/imagine ', '');
+        }
+    }
+    handleInputState();
+    input.focus();
+}
+
+function toggleVideoMode() {
+    videoModeActive = !videoModeActive;
+    if (videoModeActive) {
+        imageModeActive = false;
+        imgModeBtn.classList.remove('active');
+        videoModeBtn.classList.add('active');
+        if(!input.value.startsWith('/video ')) {
+            input.value = '/video ' + input.value.replace(/\/imagine\s*/i, '');
+        }
+    } else {
+        videoModeBtn.classList.remove('active');
+        if(input.value.startsWith('/video ')) {
+            input.value = input.value.replace('/video ', '');
+        }
+    }
+    handleInputState();
+    input.focus();
+}
+
+function applyQuickAction(prefixText) {
+    input.value = prefixText + " ";
+    handleInputState();
+    input.focus();
+}
+
+function loadHistoricalPrompt(text) {
+    input.value = text;
+    handleInputState();
+    input.focus();
+}
+
+function handleInputState() {
+    input.style.height = 'auto';
+    input.style.height = (input.scrollHeight) + 'px';
+
+    if(input.value.startsWith('/imagine ')) {
+        imageModeActive = true;
+        videoModeActive = false;
+        imgModeBtn.classList.add('active');
+        videoModeBtn.classList.remove('active');
+    } else if(input.value.startsWith('/video ')) {
+        videoModeActive = true;
+        imageModeActive = false;
+        videoModeBtn.classList.add('active');
+        imgModeBtn.classList.remove('active');
+    } else if (!input.value.trim()) {
+        imageModeActive = false;
+        videoModeActive = false;
+        imgModeBtn.classList.remove('active');
+        videoModeBtn.classList.remove('active');
+    }
+
+    if (input.value.trim() !== "") {
+        sendBtn.classList.add('active');
+    } else {
+        sendBtn.classList.remove('active');
+    }
+}
+
+input.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+    }
+});
+
+function appendMessage(sender, type, text) {
+    const row = document.createElement('div');
+    row.className = `message-row ${type}`;
+    row.innerHTML = `<div class="avatar">${sender === 'You' ? 'U' : 'AI'}</div><div class="message-text">${text}</div>`;
+    chatBox.appendChild(row);
+}
+
+function appendHistoryItem(text) {
+    const item = document.createElement('div');
+    item.className = 'history-item';
+    item.innerText = text.substring(0, 20) + '...';
+    historyList.appendChild(item);
+}
+
+function clearChat() {
+    chatBox.innerHTML = `
+        <div class="message-row assistant">
+            <div class="avatar">AI</div>
+            <div class="message-text">All chat cleared, Ready for another chat..</div>
+        </div>`;
+}
+
+async function sendMessage() {
+    let text = input.value.trim();
+    if (text === "") return;
+
+    appendHistoryItem(text);
+    appendMessage('You', 'user', text);
+    input.value = "";
+    handleInputState();
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    const thinkingRow = document.createElement('div');
+    thinkingRow.className = 'message-row assistant';
+    thinkingRow.innerHTML = `
+        <div class="avatar">AI</div>
+        <div class="message-text">
+            <div class="thinking-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+        </div>`;
+    chatBox.appendChild(thinkingRow);
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    const lowerText = text.toLowerCase();
+    const isVideoTrigger = text.startsWith('/video') || videoModeActive || lowerText.includes('generate video') || lowerText.includes('make a video') || lowerText.includes('moving');
+    const isImageTrigger = text.startsWith('/imagine') || imageModeActive || lowerText.includes('generate image') || lowerText.includes('draw a');
+
+    if (isVideoTrigger) {
+        let cleanPrompt = text.replace('/video', '').replace('generate video', '').replace('make a video', '').trim();
+        if(!cleanPrompt) cleanPrompt = "quantum wormhole collapsing";
+        if (chatBox.contains(thinkingRow)) { chatBox.removeChild(thinkingRow); }
+        generateAIVideo(cleanPrompt);
+        resetGenFlags();
+        return;
+    }
+
+    if (isImageTrigger) {
+        let cleanPrompt = text.replace('/imagine', '').replace('generate image', '').replace('draw a', '').trim();
+        if(!cleanPrompt) cleanPrompt = "Futuristic neon engine core";
+        if (chatBox.contains(thinkingRow)) { chatBox.removeChild(thinkingRow); }
+        generateAIImage(cleanPrompt);
+        resetGenFlags();
+        return;
+    }
+
+    try {
+        const endpoint = `https://text.pollinations.ai/${encodeURIComponent(text)}?json=false`;
+        const response = await fetch(endpoint);
+        if (chatBox.contains(thinkingRow)) { chatBox.removeChild(thinkingRow); }
+        if (response.ok) {
+            const rawText = await response.text();
+            // Organize answer: Display in an organized way
+            // For simplicity, wrap the answer in a structured format
+            appendMessage('AI', 'assistant', formatAnswer(rawText.trim()));
+        } else {
+            appendMessage('AI', 'assistant', "⚠️ This is out of my Reach");
+        }
+    } catch (error) {
+        if (chatBox.contains(thinkingRow)) { chatBox.removeChild(thinkingRow); }
+        appendMessage('AI', 'assistant', "⚠️ Network error. Check your Network conection.");
+    }
+}
+
+function resetGenFlags() {
+    imageModeActive = false;
+    videoModeActive = false;
+    imgModeBtn.classList.remove('active');
+    videoModeBtn.classList.remove('active');
+}
+
+function generateAIImage(prompt) {
+    buildMediaDOMElement(prompt, 'image');
+}
+
+function generateAIVideo(prompt) {
+    buildMediaDOMElement(prompt, 'video');
+}
+
+// Build answer with organization
+function formatAnswer(text) {
+    // For demonstration, just wrap the answer in a formatted container
+    return `<div style="display:flex; flex-direction:column; gap:10px;">
+                <div style="font-weight:bold;">Answer:</div>
+                <div style="padding-left:10px;">${text}</div>
+            </div>`;
+}
+
+function buildMediaDOMElement(prompt, type) {
+    const messageRow = document.createElement('div');
+    messageRow.className = `message-row assistant`;
+    const avatar = document.createElement('div');
+    avatar.className = 'avatar';
+    avatar.innerText = 'AI';
+    const messageText = document.createElement('div');
+    messageText.className = 'message-text';
+
+    if (type === 'image') {
+        messageText.innerHTML = `Successfully synthesized graphics map according to signature matrices:`;
+        const wrapper = document.createElement('div');
+        wrapper.className = 'ai-generated-image-wrapper';
+        const loader = document.createElement('div');
+        loader.className = 'image-skeleton-loader';
+        loader.innerText = '⚡ Materializing high-density bitmap array...';
+        wrapper.appendChild(loader);
+        const img = document.createElement('img');
+        img.className = 'ai-generated-image';
+        img.alt = prompt;
+        img.style.opacity = '0';
+        const imageSeed = Math.floor(Math.random() * 9999999);
+        img.src = `https://image.pollinations.ai/p/${encodeURIComponent(prompt)}?width=512&height=512&seed=${imageSeed}&nologo=true`;
+        img.onload = function() {
+            if(wrapper.contains(loader)) wrapper.removeChild(loader);
+            img.style.opacity = '1';
+        };
+        const dlBtn = document.createElement('button');
+        dlBtn.className = 'ai-image-download-btn';
+        dlBtn.innerText = '📥 Export Vector';
+        dlBtn.onclick = () => window.open(img.src, '_blank');
+        wrapper.appendChild(img);
+        wrapper.appendChild(dlBtn);
+        messageText.appendChild(wrapper);
+    } else if (type === 'video') {
+        messageText.innerHTML = `Assembled timeline narrative structures. Rendering via InVideo architecture clusters:`;
+        const workspace = document.createElement('div');
+        workspace.className = 'invideo-workspace-container';
+        const alertNode = document.createElement('div');
+        alertNode.className = 'invideo-coming-soon-alert';
+        alertNode.innerHTML = `🚀 Coming Soon`;
+        workspace.appendChild(alertNode);
+        const topBar = document.createElement('div');
+        topBar.className = 'invideo-top-meta-bar';
+        topBar.innerHTML = `
+            <div class="invideo-project-badge">🎬 InVideo Engine <span>v2.4 Pro</span></div>
+            <div class="invideo-ratio-indicator">Aspect Ratio 16:9 • Ultra HD</div>
+        `;
+        workspace.appendChild(topBar);
+        const promptBox = document.createElement('div');
+        promptBox.className = 'invideo-prompt-script-box';
+        promptBox.innerHTML = `
+            <div class="invideo-prompt-label">AI Generation Script / Prompt</div>
+            <div class="invideo-prompt-content">"${prompt}"</div>
+        `;
+        workspace.appendChild(promptBox);
+        const canvasStage = document.createElement('div');
+        canvasStage.className = 'invideo-preview-canvas-stage';
+        canvasStage.setAttribute('onclick', 'triggerComingSoonAlert(this)');
+        const mockVideo = document.createElement('img');
+        mockVideo.className = 'ai-generated-video-canvas-element';
+        const randSeed = Math.floor(Math.random() * 888888);
+        mockVideo.src = `https://image.pollinations.ai/p/${encodeURIComponent(prompt + ' cinematic movie scene motion blur moving panning dynamic shot')}?width=720&height=405&seed=${randSeed}&nologo=true`;
+        const glassOverlay = document.createElement('div');
+        glassOverlay.className = 'invideo-stage-glass-overlay';
+        const centralPlay = document.createElement('div');
+        centralPlay.className = 'invideo-center-play-ring';
+        const bottomHud = document.createElement('div');
+        bottomHud.className = 'invideo-bottom-hud-controls';
+        bottomHud.innerHTML = `
+            <div class="invideo-hud-left">
+                <button class="invideo-hud-btn">▶</button>
+                <button class="invideo-hud-btn">🔊</button>
+                <span>00:00 / 00:08</span>
+            </div>
+            <div class="invideo-hud-right">
+                <span>1080P</span>
+                <button class="invideo-hud-btn">⛶</button>
+            </div>
+        `;
+        canvasStage.appendChild(mockVideo);
+        canvasStage.appendChild(glassOverlay);
+        canvasStage.appendChild(centralPlay);
+        canvasStage.appendChild(bottomHud);
+        workspace.appendChild(canvasStage);
+        const timeline = document.createElement('div');
+        timeline.className = 'invideo-editor-timeline-track';
+        timeline.innerHTML = `
+            <div class="invideo-timeline-header-meta">
+                <div>🎞️ Editor Timeline Track</div>
+                <div>8.00s</div>
+            </div>
+            <div class="invideo-timeline-visual-sequence">
+                <div class="invideo-playhead-line"></div>
+                <div class="invideo-timeline-block-title">Scene 1: Neural Synthesis Video Clip</div>
+            </div>
+        `;
+        workspace.appendChild(timeline);
+        messageText.appendChild(workspace);
+    }
+    messageRow.appendChild(avatar);
+    messageRow.appendChild(messageText);
+    chatBox.appendChild(messageRow);
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+// --- Background Canvas Animation ---
+const canvas = document.getElementById('matrixCanvas');
+const ctx = canvas.getContext('2d');
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+const letters = 'Ξ𝚿Ω𝚾𝚽𝚪ΔΛ𝚲01011001';
+const fontSize = 11;
+let columns = canvas.width / fontSize;
+const drops = Array(Math.floor(columns)).fill(1);
+window.addEventListener('resize', () => {
+    columns = canvas.width / fontSize;
+    drops.length = Math.floor(columns);
+    drops.fill(1);
+});
+function drawMatrix() {
+    ctx.fillStyle = 'rgba(2, 2, 5, 0.06)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = 'rgba(0, 242, 254, 0.4)';
+    ctx.font = fontSize + 'px monospace';
+    for (let i = 0; i < drops.length; i++) {
+        const text = letters[Math.floor(Math.random() * letters.length)];
+        ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+        if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+            drops[i] = 0;
+        }
+        drops[i]++;
+    }
+}
+setInterval(drawMatrix, 33);
+</script>
+</body>
+</html>
